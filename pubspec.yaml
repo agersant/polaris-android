@@ -19,15 +19,15 @@ version: 1.0.0+415293115
 
 environment:
   sdk: ^3.5.0
-  flutter: 3.38.3
+  flutter: 3.50.3
 
 dependencies:
   flutter:
     sdk: flutter
 
-  animations: ^2.0.0
+  animations: ^3.0.0
   audio_service: ^0.18.18
-  audio_session: ^0.1.7
+  audio_session: ^0.2.4
   async: ^2.8.2
   characters: ^1.2.0
   crypto: ^3.0.1
@@ -37,27 +37,27 @@ dependencies:
     git:
       url: https://github.com/agersant/flutter_settings_screens.git
       ref: nested
-  flutter_staggered_grid_view: ^0.7.0
-  flutter_svg: ^1.1.0
-  get_it: ^7.2.0
-  just_audio: ^0.9.43
-  http: ^0.13.1
+  flutter_staggered_grid_view: ^0.8.0
+  flutter_svg: ^2.6.0
+  get_it: ^9.3.0
+  just_audio: ^0.10.6
+  http: ^1.7.0
   path: ^1.8.1
   path_provider: ^2.1.5
   provider: ^6.0.0
-  rxdart: ^0.27.4
+  rxdart: ^0.28.0
   shared_preferences: ^2.3.5
-  uuid: ^3.0.4
+  uuid: ^4.7.0
   flutter_displaymode: ^0.7.0
 
 dev_dependencies:
-  flutter_lints: ^2.0.1
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   path_provider_platform_interface: ^2.1.2
   plugin_platform_interface: ^2.1.8
 
-  mocktail: ^0.3.0
+  mocktail: ^1.0.5
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

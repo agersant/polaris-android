@@ -136,7 +136,6 @@ class Harness {
     getIt.registerSingleton<songs.Manager>(songsManager);
     getIt.registerSingleton<Uuid>(uuid);
 
-    audioPlayer.setAudioSource(playlist.audioSource);
     savestateManager.init();
 
     return Harness(mockHttpClient, collectionCache);

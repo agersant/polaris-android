@@ -65,6 +65,9 @@ class StartupPage extends StatelessWidget {
                 animation: animation,
                 secondaryAnimation: secondaryAnimation,
                 transitionType: SharedAxisTransitionType.horizontal,
+                // animations 3 looks up its default fill in the material_ui theme, which is not the
+                // app's theme, so it paints a light panel in dark mode.
+                fillColor: Theme.of(context).scaffoldBackgroundColor,
                 child: child,
               );
             },

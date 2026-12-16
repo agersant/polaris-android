@@ -160,7 +160,6 @@ void main() async {
   FlutterDisplayMode.setHighRefreshRate();
   final session = await AudioSession.instance;
   await session.configure(const AudioSessionConfiguration.music());
-  await getIt<AudioPlayer>().setAudioSource(getIt<Playlist>().audioSource);
   getIt<savestate.Manager>().init();
 
   runApp(const PolarisApp());

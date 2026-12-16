@@ -1,4 +1,8 @@
 include: package:flutter_lints/flutter.yaml
 analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
   strong-mode:
     implicit-dynamic: false

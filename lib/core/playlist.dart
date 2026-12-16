@@ -5,16 +5,15 @@ import 'package:polaris/core/connection.dart' as connection;
 import 'package:polaris/core/media_item.dart';
 import 'package:uuid/uuid.dart';
 
+// The queue lives in the audio player itself (just_audio 0.10 dropped ConcatenatingAudioSource).
 class Playlist {
   String? _name;
-  ConcatenatingAudioSource _audioSource = ConcatenatingAudioSource(children: []);
   final Uuid uuid;
   final connection.Manager connectionManager;
   final AppClient appClient;
   final AudioPlayer audioPlayer;
 
   String? get name => _name;
-  ConcatenatingAudioSource get audioSource => _audioSource;
 
   Playlist({
     required this.uuid,
@@ -30,17 +29,17 @@ class Playlist {
   }
 
   Future queueLast(List<String> songs, {bool autoPlay = true}) async {
-    final bool wasEmpty = _audioSource.sequence.isEmpty;
-    await _audioSource.addAll(await _makeAudioSources(songs));
+    final bool wasEmpty = audioPlayer.audioSources.isEmpty;
+    await audioPlayer.addAudioSources(await _makeAudioSources(songs));
     if (wasEmpty && autoPlay) {
       audioPlayer.play();
     }
   }
 
   Future queueNext(List<String> songs) async {
-    final bool wasEmpty = _audioSource.sequence.isEmpty;
+    final bool wasEmpty = audioPlayer.audioSources.isEmpty;
     final int insertIndex = wasEmpty ? 0 : 1 + (audioPlayer.currentIndex ?? -1);
-    await _audioSource.insertAll(insertIndex, await _makeAudioSources(songs));
+    await audioPlayer.insertAudioSources(insertIndex, await _makeAudioSources(songs));
     if (wasEmpty) {
       audioPlayer.play();
     }
@@ -49,17 +48,17 @@ class Playlist {
   Future moveSong(int oldIndex, int newIndex) async {
     if (oldIndex == newIndex ||
         oldIndex < 0 ||
-        oldIndex >= _audioSource.length ||
+        oldIndex >= audioPlayer.audioSources.length ||
         newIndex < 0 ||
-        newIndex > _audioSource.length) {
+        newIndex > audioPlayer.audioSources.length) {
       return;
     }
     final int insertIndex = oldIndex > newIndex ? newIndex : newIndex - 1;
-    await _audioSource.move(oldIndex, insertIndex);
+    await audioPlayer.moveAudioSource(oldIndex, insertIndex);
   }
 
   Future removeSong(int index) async {
-    await _audioSource.removeAt(index);
+    await audioPlayer.removeAudioSourceAt(index);
   }
 
   setName(String? newName) {
@@ -68,12 +67,11 @@ class Playlist {
 
   Future clear() async {
     _name = null;
-    _audioSource = ConcatenatingAudioSource(children: []);
-    await audioPlayer.setAudioSource(_audioSource);
+    await audioPlayer.clearAudioSources();
   }
 
   List<String> getSongs() {
-    return _audioSource.sequence.map((e) => (e.tag as MediaItem).getSongPath()).toList().cast<String>();
+    return audioPlayer.sequence.map((e) => (e.tag as MediaItem).getSongPath()).toList().cast<String>();
   }
 
   Future<List<AudioSource>> _makeAudioSources(List<String> songs) async {
