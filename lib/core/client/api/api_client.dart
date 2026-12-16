@@ -2,6 +2,7 @@ import 'package:http/http.dart' as http;
 import 'package:polaris/core/authentication.dart' as authentication;
 import 'package:polaris/core/cache/collection.dart';
 import 'package:polaris/core/cache/media.dart';
+import 'package:polaris/core/client/api/opensubsonic_client.dart';
 import 'package:polaris/core/client/api/v7_client.dart';
 import 'package:polaris/core/client/api/v8_client.dart';
 import 'package:polaris/core/client/api/v8_dto.dart' as dto;
@@ -42,6 +43,10 @@ class APIClient implements APIClientInterface {
   final V7Client v7;
   final V8Client v8;
 
+  /// What the OpenSubsonic API of the server can do (albums, audio and cover art), in front of the
+  /// Polaris API of version 8, which does the rest and everything the OpenSubsonic API cannot answer.
+  final OpenSubsonicClient openSubsonic;
+
   APIClient({
     required http.Client httpClient,
     required CollectionCache collectionCache,
@@ -54,6 +59,12 @@ class APIClient implements APIClientInterface {
           collectionCache: collectionCache,
         ),
         v8 = V8Client(
+          httpClient: httpClient,
+          connectionManager: connectionManager,
+          authenticationManager: authenticationManager,
+          collectionCache: collectionCache,
+        ),
+        openSubsonic = OpenSubsonicClient(
           httpClient: httpClient,
           connectionManager: connectionManager,
           authenticationManager: authenticationManager,
@@ -87,7 +98,7 @@ class APIClient implements APIClientInterface {
   @override
   Future<dto.Album> getAlbum(String name, List<String> mainArtists) async {
     return switch (connectionManager.apiVersion) {
-      8 => await v8.getAlbum(name, mainArtists),
+      8 => await openSubsonic.getAlbum(name, mainArtists) ?? await v8.getAlbum(name, mainArtists),
       7 => await v7.getAlbum(name, mainArtists),
       _ => throw APIError.notImplemented,
     };
@@ -105,7 +116,7 @@ class APIClient implements APIClientInterface {
   @override
   Future<List<dto.AlbumHeader>> recent({required int offset}) async {
     return switch (connectionManager.apiVersion) {
-      8 => await v8.recent(offset: offset),
+      8 => await openSubsonic.recent(offset: offset) ?? await v8.recent(offset: offset),
       7 => await v7.recent(offset: offset),
       _ => throw APIError.notImplemented,
     };
@@ -217,7 +228,7 @@ class APIClient implements APIClientInterface {
 
   Future<http.StreamedResponse> getImage(String path, ArtworkSize size) {
     return switch (connectionManager.apiVersion) {
-      8 => v8.getImage(path, size),
+      8 => openSubsonic.getImage(path, size) ?? v8.getImage(path, size),
       7 => v7.getImage(path, size),
       _ => throw APIError.notImplemented,
     };
@@ -225,7 +236,7 @@ class APIClient implements APIClientInterface {
 
   Uri getImageURI(String path, ArtworkSize size) {
     return switch (connectionManager.apiVersion) {
-      8 => v8.getImageURI(path, size),
+      8 => openSubsonic.getImageURI(path, size) ?? v8.getImageURI(path, size),
       7 => v7.getImageURI(path, size),
       _ => throw APIError.notImplemented,
     };
@@ -233,7 +244,7 @@ class APIClient implements APIClientInterface {
 
   Uri getAudioURI(String path) {
     return switch (connectionManager.apiVersion) {
-      8 => v8.getAudioURI(path),
+      8 => openSubsonic.getAudioURI(path) ?? v8.getAudioURI(path),
       7 => v7.getAudioURI(path),
       _ => throw APIError.notImplemented,
     };
