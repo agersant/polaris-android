@@ -12,6 +12,8 @@
         android:name="${applicationName}"
         android:label="Polaris"
         android:icon="@mipmap/launcher_icon"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="true">
 
         <service

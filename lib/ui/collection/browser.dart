@@ -17,7 +17,7 @@ import 'package:polaris/utils.dart';
 final getIt = GetIt.instance;
 
 class Browser extends StatefulWidget {
-  const Browser({Key? key}) : super(key: key);
+  const Browser({super.key});
 
   @override
   State<Browser> createState() => _BrowserState();
@@ -126,8 +126,7 @@ class BrowserLocation extends StatefulWidget {
   final void Function(String) onDirectoryTapped;
   final void Function() navigateBack;
 
-  const BrowserLocation(this.location, {required this.onDirectoryTapped, required this.navigateBack, Key? key})
-      : super(key: key);
+  const BrowserLocation(this.location, {required this.onDirectoryTapped, required this.navigateBack, super.key});
 
   @override
   State<BrowserLocation> createState() => _BrowserLocationState();
@@ -217,7 +216,7 @@ class Directory extends StatelessWidget {
   final dto.BrowserEntry entry;
   final GestureTapCallback? onTap;
 
-  const Directory(this.entry, {this.onTap, Key? key}) : super(key: key);
+  const Directory(this.entry, {this.onTap, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -245,7 +244,7 @@ class Directory extends StatelessWidget {
 class Song extends StatelessWidget {
   final dto.BrowserEntry entry;
 
-  const Song(this.entry, {Key? key}) : super(key: key);
+  const Song(this.entry, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +272,7 @@ class Song extends StatelessWidget {
 
   void _onTap() {
     final Playlist playlist = getIt<Playlist>();
-    playlist.queueLast([entry.path]);
+    playlist.playNow([entry.path]);
   }
 }
 
@@ -281,7 +280,7 @@ class Breadcrumbs extends StatefulWidget {
   final String path;
   final void Function(int) popLocations;
 
-  const Breadcrumbs(this.path, this.popLocations, {Key? key}) : super(key: key);
+  const Breadcrumbs(this.path, this.popLocations, {super.key});
 
   @override
   State<Breadcrumbs> createState() => _BreadcrumbsState();
@@ -344,7 +343,7 @@ class _BreadcrumbsState extends State<Breadcrumbs> {
 }
 
 class Chevron extends StatelessWidget {
-  const Chevron({Key? key}) : super(key: key);
+  const Chevron({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -365,7 +364,7 @@ class Breadcrumb extends StatelessWidget {
   final TextStyle? style;
   final void Function() onTap;
 
-  const Breadcrumb({Key? key, required this.name, required this.onTap, this.style}) : super(key: key);
+  const Breadcrumb({super.key, required this.name, required this.onTap, this.style});
 
   @override
   Widget build(BuildContext context) {

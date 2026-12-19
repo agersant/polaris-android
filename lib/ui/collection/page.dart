@@ -11,13 +11,14 @@ import 'package:polaris/ui/collection/playlists.dart';
 import 'package:polaris/ui/collection/albums.dart';
 import 'package:polaris/ui/collection/search.dart';
 import 'package:polaris/ui/pages_model.dart';
+import 'package:polaris/ui/servers/server_picker.dart';
 import 'package:provider/provider.dart';
 import '../strings.dart';
 
 final getIt = GetIt.instance;
 
 class CollectionPage extends StatefulWidget {
-  const CollectionPage({Key? key}) : super(key: key);
+  const CollectionPage({super.key});
 
   @override
   State<CollectionPage> createState() => _CollectionPageState();
@@ -146,31 +147,51 @@ class _CollectionPageState extends State<CollectionPage> with TickerProviderStat
           ),
           _buildOfflineModeToggle(),
           ListTile(
+            leading: const Icon(Icons.swap_horiz),
+            title: const Text(drawerSwitchServer),
+            onTap: () {
+              Navigator.pop(context);
+              showServerPicker(context);
+            },
+          ),
+          ListTile(
             leading: const Icon(Icons.logout),
             title: const Text(drawerLogOut),
-            onTap: () async {
-              final connectionManager = getIt<connection.Manager>();
-              connectionManager.disconnect();
-            },
+            onTap: logOut,
           ),
         ],
       ),
     );
   }
 
-  Container _buildDrawerHeader(BuildContext context) {
+  // Tapping the header (user and server) opens the server switcher, like an account switcher.
+  Widget _buildDrawerHeader(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8.0),
-      padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(border: Border(bottom: Divider.createBorderSide(context))),
-      child: Row(
-        children: [
-          Container(
-            margin: const EdgeInsets.only(right: 16.0),
-            transform: Matrix4.translationValues(0, 3, 0),
-            child: SvgPicture.asset('assets/images/logo.svg', semanticsLabel: 'Polaris logo', width: 40.0),
-          ),
-          Column(
+      child: InkWell(
+        onTap: () {
+          Navigator.pop(context);
+          showServerPicker(context);
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: _buildDrawerHeaderContent(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDrawerHeaderContent(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          margin: const EdgeInsets.only(right: 16.0),
+          transform: Matrix4.translationValues(0, 3, 0),
+          child: SvgPicture.asset('assets/images/logo.svg', semanticsLabel: 'Polaris logo', width: 40.0),
+        ),
+        Expanded(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Consumer<authentication.Manager>(
@@ -183,16 +204,23 @@ class _CollectionPageState extends State<CollectionPage> with TickerProviderStat
               ),
               Consumer<connection.Manager>(
                 builder: (context, connectionManager, child) {
-                  return Text(
-                    connectionManager.url ?? unknownHost,
-                    style: Theme.of(context).textTheme.bodySmall,
+                  return ListenableBuilder(
+                    listenable: connectionManager.savedServers,
+                    builder: (context, _) => Text(
+                      connectionManager.savedServers.find(connectionManager.url)?.label ??
+                          connectionManager.url ??
+                          unknownHost,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   );
                 },
               ),
             ],
           ),
-        ],
-      ),
+        ),
+        const Icon(Icons.arrow_drop_down),
+      ],
     );
   }
 

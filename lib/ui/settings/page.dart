@@ -9,7 +9,7 @@ import 'package:polaris/utils.dart';
 final getIt = GetIt.instance;
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({Key? key}) : super(key: key);
+  const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class SettingsPage extends StatelessWidget {
 }
 
 class CacheSizeSetting extends StatelessWidget {
-  const CacheSizeSetting({Key? key}) : super(key: key);
+  const CacheSizeSetting({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +77,7 @@ class CacheSizeSetting extends StatelessWidget {
 }
 
 class NumSongsToPreloadSetting extends StatelessWidget {
-  const NumSongsToPreloadSetting({Key? key}) : super(key: key);
+  const NumSongsToPreloadSetting({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +122,7 @@ class NumSongsToPreloadSetting extends StatelessWidget {
 }
 
 class ThemeModeSetting extends StatelessWidget {
-  const ThemeModeSetting({Key? key}) : super(key: key);
+  const ThemeModeSetting({super.key});
 
   String _themeModeToString(ThemeMode mode) {
     switch (mode) {
@@ -176,7 +176,7 @@ class ThemeModeSetting extends StatelessWidget {
 class SettingTileIcon extends StatelessWidget {
   final Color color;
   final IconData icon;
-  const SettingTileIcon(this.icon, this.color, {Key? key}) : super(key: key);
+  const SettingTileIcon(this.icon, this.color, {super.key});
 
   @override
   Widget build(BuildContext context) {

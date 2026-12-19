@@ -19,8 +19,8 @@ class AlbumWidget extends StatelessWidget {
     this.album, {
     required this.showArtistNames,
     required this.showReleaseDate,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   static double computeHeightForWidth(BuildContext context, double width) {
     final titleStyle = Theme.of(context).textTheme.bodyLarge ?? const TextStyle();

@@ -48,21 +48,21 @@ class Manager {
     Map<String, Set<String>> songsToPreserve = {host: {}};
     Map<String, Set<String>> imagesToPreserve = {host: {}};
 
-    audioPlayer.sequence?.forEach((audioSource) {
+    for (final audioSource in audioPlayer.sequence) {
       final mediaItem = audioSource.tag as MediaItem;
       final path = mediaItem.getSongPath();
       songsToPreserve[host]!.add(path);
 
       final song = collectionCache.getSong(host, path);
       if (song == null) {
-        return;
+        continue;
       }
 
       final artwork = song.artwork;
       if (artwork != null) {
         imagesToPreserve[host]!.add(artwork);
       }
-    });
+    }
 
     for (String host in pinManager.hosts) {
       for (String path in pinManager.getSongsInHost(host) ?? []) {

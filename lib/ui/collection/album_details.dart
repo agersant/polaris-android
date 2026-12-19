@@ -19,7 +19,7 @@ final getIt = GetIt.instance;
 class AlbumDetails extends StatefulWidget {
   final dto.AlbumHeader albumHeader;
 
-  const AlbumDetails(this.albumHeader, {Key? key}) : super(key: key);
+  const AlbumDetails(this.albumHeader, {super.key});
 
   @override
   State<AlbumDetails> createState() => _AlbumDetailsState();
@@ -327,7 +327,7 @@ class Disc extends StatelessWidget {
   final int discCount;
   final String? albumArtwork;
 
-  const Disc(this.discData, {required this.discCount, this.albumArtwork, Key? key}) : super(key: key);
+  const Disc(this.discData, {required this.discCount, this.albumArtwork, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -366,13 +366,13 @@ class Song extends StatelessWidget {
   final String? albumArtwork;
   final dto.Song song;
 
-  const Song(this.song, this.albumArtwork, {Key? key}) : super(key: key);
+  const Song(this.song, this.albumArtwork, {super.key});
 
   @override
   Widget build(BuildContext context) {
     return Material(
       child: InkWell(
-        onTap: () => getIt<Playlist>().queueLast([song.path]),
+        onTap: () => getIt<Playlist>().playNow([song.path]),
         child: ListTile(
           leading: ListThumbnail(albumArtwork ?? song.artwork),
           title: Text(song.formatTrackNumberAndTitle(), overflow: TextOverflow.ellipsis),

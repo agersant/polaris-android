@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class FallbackArtwork extends StatelessWidget {
-  const FallbackArtwork({Key? key}) : super(key: key);
+  const FallbackArtwork({super.key});
 
   @override
   Widget build(BuildContext context) {

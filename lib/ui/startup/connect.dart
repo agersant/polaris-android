@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:polaris/core/cache/collection.dart';
 import 'package:polaris/core/connection.dart' as connection;
+import 'package:polaris/core/servers.dart' as servers;
+import 'package:polaris/ui/servers/server_picker.dart';
 import 'package:polaris/ui/strings.dart';
 import 'package:provider/provider.dart';
 
 final getIt = GetIt.instance;
 
 class ConnectForm extends StatefulWidget {
-  const ConnectForm({Key? key}) : super(key: key);
+  const ConnectForm({super.key});
 
   @override
   State<ConnectForm> createState() => _ConnectFormState();
@@ -29,6 +31,7 @@ class _ConnectFormState extends State<ConnectForm> {
     return Form(
       child: Column(
         children: [
+          _buildSavedServers(context),
           TextFormField(
             controller: _textEditingController,
             decoration: const InputDecoration(
@@ -47,11 +50,63 @@ class _ConnectFormState extends State<ConnectForm> {
     );
   }
 
+  // The most recent servers as one-tap chips; MANAGE opens the full list to rename or remove them.
+  Widget _buildSavedServers(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_connectionManager.savedServers, _connectionManager]),
+      builder: (context, _) {
+        final saved = _connectionManager.savedServers.servers;
+        if (saved.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        final busy = _connectionManager.state != connection.State.disconnected;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(savedServersLabel, style: Theme.of(context).textTheme.labelLarge),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: busy ? null : () => showServerPicker(context),
+                    child: const Text(manageServersButtonLabel),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final server in saved.take(3))
+                    ActionChip(
+                      avatar: const Icon(Icons.dns, size: 18),
+                      label: Text(server.label),
+                      tooltip: servers.displayHost(server.url),
+                      onPressed: busy ? null : () => _connectTo(server.url),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future _connectTo(String url) async {
+    _textEditingController.text = url;
+    await _onConnectPressed();
+  }
+
   Future _onConnectPressed() async {
     try {
       await _connectionManager.connect(_textEditingController.text);
     } on connection.Error catch (e) {
-      _handleError(e);
+      if (mounted) {
+        _handleError(e);
+      }
     }
   }
 
@@ -73,34 +128,8 @@ class _ConnectFormState extends State<ConnectForm> {
       offlineModeAction = null;
     }
 
-    final SnackBarAction? action;
-    final String errorText;
-    switch (error) {
-      case connection.Error.unsupportedAPIVersion:
-        errorText = errorAPIVersion;
-        action = offlineModeAction;
-        break;
-      case connection.Error.connectionAlreadyInProgress:
-        errorText = errorAlreadyConnecting;
-        action = null;
-        break;
-      case connection.Error.networkError:
-        errorText = errorNetwork;
-        action = offlineModeAction;
-        break;
-      case connection.Error.requestFailed:
-        errorText = errorRequestFailed;
-        action = offlineModeAction;
-        break;
-      case connection.Error.requestTimeout:
-        errorText = errorTimeout;
-        action = offlineModeAction;
-        break;
-      case connection.Error.unknownError:
-        errorText = errorUnknown;
-        action = offlineModeAction;
-        break;
-    }
+    final errorText = connectionErrorText(error);
+    final action = error == connection.Error.connectionAlreadyInProgress ? null : offlineModeAction;
 
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(errorText),

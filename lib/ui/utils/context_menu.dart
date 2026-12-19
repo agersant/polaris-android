@@ -26,9 +26,8 @@ abstract class ContextMenuButton<T> extends StatelessWidget {
     required this.actions,
     this.icon = Icons.more_vert,
     this.compact = false,
-    Key? key,
-  })  : host = getIt<connection.Manager>().url,
-        super(key: key);
+    super.key,
+  }) : host = getIt<connection.Manager>().url;
 
   bool isActionPossible(T action) {
     return true;
@@ -45,7 +44,7 @@ abstract class ContextMenuButton<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final ListTileThemeData tileTheme = ListTileTheme.of(context);
     var iconColor = tileTheme.iconColor;
-    iconColor ??= theme.brightness == Brightness.light ? Colors.black45 : theme.iconTheme.color;
+    iconColor ??= theme.colorScheme.onSurfaceVariant; // what a Material 3 ListTile uses
 
     final icon = Icon(
       this.icon,
@@ -99,8 +98,8 @@ class DirectoryContextMenuButton extends ContextMenuButton<DirectoryAction> {
     super.compact,
     super.icon,
     this.onRefresh = noop,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   (IconData, String) getActionVisuals(DirectoryAction action) {
@@ -174,8 +173,8 @@ class SongContextMenuButton extends ContextMenuButton<SongAction> {
     required super.actions,
     super.compact,
     this.onRemoveFromQueue = noop,
-    Key? key,
-  }) : super(key: key) {
+    super.key,
+  }) {
     final String? useHost = host;
     if (useHost != null) {
       song = getIt<CollectionCache>().getSong(useHost, path);
@@ -276,8 +275,8 @@ class SongsContextMenuButton extends ContextMenuButton<SongsAction> {
     required super.actions,
     super.compact,
     super.icon,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   (IconData, String) getActionVisuals(SongsAction action) {
@@ -324,8 +323,8 @@ class AlbumContextMenuButton extends ContextMenuButton<AlbumAction> {
     super.compact,
     super.icon,
     this.songs,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   (IconData, String) getActionVisuals(AlbumAction action) {
@@ -390,8 +389,8 @@ class PinContextMenuButton extends ContextMenuButton<PinAction> {
     required super.actions,
     super.compact,
     super.icon,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   (IconData, String) getActionVisuals(PinAction action) {
@@ -430,8 +429,8 @@ class PlaylistContextMenuButton extends ContextMenuButton<PlaylistAction> {
     required super.actions,
     super.compact,
     super.icon,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   (IconData, String) getActionVisuals(PlaylistAction action) {

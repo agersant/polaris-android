@@ -24,39 +24,72 @@ final getIt = GetIt.instance;
 
 const songHeight = 64.0;
 
-class QueuePage extends StatelessWidget {
-  const QueuePage({Key? key}) : super(key: key);
+class QueuePage extends StatefulWidget {
+  const QueuePage({super.key});
+
+  @override
+  State<QueuePage> createState() => _QueuePageState();
+}
+
+class _QueuePageState extends State<QueuePage> {
+  ScrollController? _scrollController;
+
+  // While a drag-to-reorder is being applied, show the order the user asked for. just_audio reports
+  // the queue partway through a move, which used to make songs jump around for a moment.
+  List<IndexedAudioSource>? _pendingOrder;
+
+  @override
+  void dispose() {
+    _scrollController?.dispose();
+    super.dispose();
+  }
+
+  // Created once, scrolled so the current song is in view. Recreating it on every queue update reset
+  // the scroll position whenever a song changed.
+  ScrollController _scrollControllerFor(int currentIndex, int numSongs, double viewportHeight) {
+    return _scrollController ??= ScrollController(
+      initialScrollOffset:
+          clampDouble((currentIndex - 5) * songHeight, 0, max(0, numSongs * songHeight - viewportHeight)),
+    );
+  }
+
+  Future<void> _reorder(List<IndexedAudioSource> sequence, int oldIndex, int newIndex) async {
+    final reordered = List<IndexedAudioSource>.of(sequence);
+    reordered.insert(newIndex, reordered.removeAt(oldIndex));
+    setState(() => _pendingOrder = reordered);
+    try {
+      await getIt<Playlist>().moveSong(oldIndex, newIndex);
+    } finally {
+      if (mounted) {
+        setState(() => _pendingOrder = null);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final connection.Manager connectionManager = getIt<connection.Manager>();
     final AudioPlayer audioPlayer = getIt<AudioPlayer>();
     final Playlist playlist = getIt<Playlist>();
 
-    // TODO display number of songs and total duration
-
-    // TODO there is a visual bug when re-ordering songs in a way that shifts the currently playing song.
-    // It is caused by just_audio updating the sequenceState partially through the re-order operation
-
     return StreamBuilder<SequenceState?>(
       stream: audioPlayer.sequenceStateStream,
       builder: (context, snapshot) {
+        final sequenceState = snapshot.data;
+        final sequence = _pendingOrder ?? sequenceState?.sequence ?? const <IndexedAudioSource>[];
+        final currentId = (sequenceState?.currentSource?.tag as MediaItem?)?.id;
+        final isEmpty = sequence.isEmpty;
+
         Widget body;
-        final isEmpty = snapshot.data?.sequence.isEmpty ?? true;
         if (isEmpty) {
           body = const ErrorMessage(queueEmpty);
         } else {
           body = LayoutBuilder(builder: (context, constraints) {
-            final currentIndex = audioPlayer.sequenceState?.currentIndex ?? 0;
-            final numSongs = audioPlayer.sequenceState?.sequence.length ?? 0;
-            final double offset =
-                clampDouble((currentIndex - 5) * songHeight, 0, max(0, numSongs * songHeight - constraints.maxHeight));
-            final scrollController = ScrollController(initialScrollOffset: offset);
-
+            final currentIndex = sequence.indexWhere((source) => (source.tag as MediaItem).id == currentId);
             return ReorderableListView.builder(
               itemBuilder: (context, index) {
-                final SequenceState sequenceState = snapshot.data!;
-                final MediaItem mediaItem = sequenceState.sequence[index].tag as MediaItem;
-                final bool isCurrent = mediaItem.id == (sequenceState.currentSource?.tag as MediaItem).id;
+                final MediaItem mediaItem = sequence[index].tag as MediaItem;
+                final bool isCurrent = mediaItem.id == currentId;
                 onTap() async {
                   await audioPlayer.seek(null, index: index);
                   await audioPlayer.play();
@@ -64,12 +97,11 @@ class QueuePage extends StatelessWidget {
 
                 return _songWidget(context, index, mediaItem, isCurrent, onTap);
               },
-              itemCount: snapshot.data?.sequence.length ?? 0,
+              itemCount: sequence.length,
               itemExtent: songHeight,
-              onReorder: (int oldIndex, int newIndex) {
-                playlist.moveSong(oldIndex, newIndex);
-              },
-              scrollController: scrollController,
+              // onReorderItem reports where the song ends up (unlike the old onReorder).
+              onReorderItem: (int oldIndex, int newIndex) => _reorder(sequence, oldIndex, newIndex),
+              scrollController: _scrollControllerFor(max(currentIndex, 0), sequence.length, constraints.maxHeight),
               physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             );
           });
@@ -78,22 +110,50 @@ class QueuePage extends StatelessWidget {
         final clearAction = isEmpty ? null : _clearQueue;
         final saveAction = isEmpty ? null : () => _save(context, playlist.name);
         final bool canSavePlaylist = (connectionManager.apiVersion ?? 0) >= 8;
+        final summary = isEmpty ? null : _summary(sequence);
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text(queueTitle),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(queueTitle),
+                if (summary != null) Text(summary, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
             actions: [
-              if (canSavePlaylist) IconButton(onPressed: saveAction, icon: const Icon(Icons.save)),
-              IconButton(onPressed: clearAction, icon: const Icon(Icons.delete)),
+              if (canSavePlaylist)
+                IconButton(onPressed: saveAction, icon: const Icon(Icons.save), tooltip: queueSaveTooltip),
+              IconButton(onPressed: clearAction, icon: const Icon(Icons.delete), tooltip: queueClearTooltip),
             ],
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            foregroundColor: Theme.of(context).colorScheme.onSurface,
-            elevation: 0,
           ),
           body: body,
         );
       },
     );
+  }
+
+  // "12 songs · 48:10". The total only shows once every song's length is known.
+  String _summary(List<IndexedAudioSource> sequence) {
+    final host = getIt<connection.Manager>().url;
+    final collectionCache = getIt<CollectionCache>();
+    var totalSeconds = 0;
+    var allKnown = host != null;
+    for (final source in sequence) {
+      final mediaItem = source.tag as MediaItem;
+      final seconds = mediaItem.duration?.inSeconds ??
+          (host == null ? null : collectionCache.getSong(host, mediaItem.getSongPath())?.duration);
+      if (seconds == null) {
+        allKnown = false;
+        break;
+      }
+      totalSeconds += seconds;
+    }
+    if (!allKnown) {
+      return nSongs(sequence.length);
+    }
+    return queueSummary(sequence.length, formatDuration(Duration(seconds: totalSeconds)));
   }
 
   void _save(BuildContext context, String? suggestedName) {
@@ -193,7 +253,7 @@ Widget _currentSongIcon(BuildContext context, bool isPlaying, ProcessingState st
 class SavePlaylistDialog extends StatefulWidget {
   final String? suggestedName;
 
-  const SavePlaylistDialog({required this.suggestedName, Key? key}) : super(key: key);
+  const SavePlaylistDialog({required this.suggestedName, super.key});
 
   @override
   State<SavePlaylistDialog> createState() => _SavePlaylistDialogState();
@@ -216,7 +276,7 @@ class _SavePlaylistDialogState extends State<SavePlaylistDialog> {
     _controller.removeListener(_validate);
   }
 
-  _validate() {
+  void _validate() {
     setState(() {
       isValidName = _controller.text.trim().isNotEmpty;
     });
@@ -240,11 +300,9 @@ class _SavePlaylistDialogState extends State<SavePlaylistDialog> {
                   final AudioPlayer audioPlayer = getIt<AudioPlayer>();
                   final Playlist playlist = getIt<Playlist>();
                   final tracks =
-                      audioPlayer.sequenceState?.sequence.map((e) => (e.tag as MediaItem).getSongPath()).toList();
-                  if (tracks != null) {
-                    client.apiClient?.savePlaylist(_controller.text, tracks);
-                    playlist.setName(_controller.text);
-                  }
+                      audioPlayer.sequenceState.sequence.map((e) => (e.tag as MediaItem).getSongPath()).toList();
+                  client.apiClient?.savePlaylist(_controller.text, tracks);
+                  playlist.setName(_controller.text);
                   Navigator.of(context).pop();
                 },
           child: const Text(queueSave),

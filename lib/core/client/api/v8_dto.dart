@@ -113,7 +113,7 @@ class AlbumHeader {
 class Album extends AlbumHeader {
   List<Song> songs = [];
 
-  Album({required name, required mainArtists}) : super(name: name, mainArtists: mainArtists);
+  Album({required super.name, required super.mainArtists});
 
   factory Album.fromJson(Map<String, dynamic> json) {
     final header = AlbumHeader.fromJson(json);
@@ -160,23 +160,15 @@ class Artist extends ArtistHeader {
   List<ArtistAlbum> albums;
 
   Artist({
-    required name,
-    required numAlbumsAsPerformer,
-    required numAlbumsAsAdditionalPerformer,
-    required numAlbumsAsComposer,
-    required numAlbumsAsLyricist,
-    required numSongsByGenre,
-    required numSongs,
+    required super.name,
+    required super.numAlbumsAsPerformer,
+    required super.numAlbumsAsAdditionalPerformer,
+    required super.numAlbumsAsComposer,
+    required super.numAlbumsAsLyricist,
+    required super.numSongsByGenre,
+    required super.numSongs,
     required this.albums,
-  }) : super(
-          name: name,
-          numAlbumsAsPerformer: numAlbumsAsPerformer,
-          numAlbumsAsAdditionalPerformer: numAlbumsAsAdditionalPerformer,
-          numAlbumsAsComposer: numAlbumsAsComposer,
-          numAlbumsAsLyricist: numAlbumsAsLyricist,
-          numSongsByGenre: numSongsByGenre,
-          numSongs: numSongs,
-        );
+  });
 
   factory Artist.fromJson(Map<String, dynamic> json) {
     final header = ArtistHeader.fromJson(json);
@@ -197,10 +189,10 @@ class ArtistAlbum extends AlbumHeader {
   List<Contribution> contributions;
 
   ArtistAlbum({
-    required name,
-    required mainArtists,
+    required super.name,
+    required super.mainArtists,
     required this.contributions,
-  }) : super(name: name, mainArtists: mainArtists);
+  });
 
   factory ArtistAlbum.fromJson(Map<String, dynamic> json) {
     final header = AlbumHeader.fromJson(json);
@@ -248,11 +240,11 @@ class Genre extends GenreHeader {
   List<AlbumHeader> recentlyAdded;
 
   Genre({
-    required name,
+    required super.name,
     required this.relatedGenres,
     required this.mainArtists,
     required this.recentlyAdded,
-  }) : super(name: name);
+  });
 
   factory Genre.fromJson(Map<String, dynamic> json) {
     final header = GenreHeader.fromJson(json);
@@ -284,8 +276,7 @@ class PlaylistHeader {
 class Playlist extends PlaylistHeader {
   SongList songs;
 
-  Playlist({required name, required duration, required numSongsByGenre, required this.songs})
-      : super(name: name, duration: duration, numSongsByGenre: numSongsByGenre);
+  Playlist({required super.name, required super.duration, required super.numSongsByGenre, required this.songs});
 
   factory Playlist.fromJson(Map<String, dynamic> json) {
     final header = PlaylistHeader.fromJson(json);

@@ -17,7 +17,7 @@ final getIt = GetIt.instance;
 class GenreOverview extends StatefulWidget {
   final String genreName;
 
-  const GenreOverview(this.genreName, {Key? key}) : super(key: key);
+  const GenreOverview(this.genreName, {super.key});
 
   @override
   State<GenreOverview> createState() => _GenreOverviewState();

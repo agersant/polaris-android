@@ -20,7 +20,7 @@ final getIt = GetIt.instance;
 class MiniPlayer extends StatefulWidget {
   final bool collapse;
 
-  const MiniPlayer({required this.collapse, Key? key}) : super(key: key);
+  const MiniPlayer({required this.collapse, super.key});
 
   @override
   State<MiniPlayer> createState() => _MiniPlayerState();
@@ -43,12 +43,12 @@ class _MiniPlayerState extends State<MiniPlayer> with TickerProviderStateMixin {
     _controller = AnimationController(vsync: this, value: 0);
 
     _stateSubscription = audioPlayer.sequenceStateStream.listen((event) {
-      final MediaItem? mediaItem = event?.currentSource?.tag as MediaItem?;
+      final MediaItem? mediaItem = event.currentSource?.tag as MediaItem?;
       setState(() => _songPath = mediaItem?.getSongPath());
       _updateVisibility();
     });
 
-    setState(() => _songPath = (audioPlayer.sequenceState?.currentSource?.tag as MediaItem?)?.getSongPath());
+    setState(() => _songPath = (audioPlayer.sequenceState.currentSource?.tag as MediaItem?)?.getSongPath());
   }
 
   @override
@@ -65,7 +65,7 @@ class _MiniPlayerState extends State<MiniPlayer> with TickerProviderStateMixin {
   }
 
   void _updateVisibility() {
-    final bool newIsVisible = !widget.collapse && audioPlayer.sequenceState?.currentSource != null;
+    final bool newIsVisible = !widget.collapse && audioPlayer.sequenceState.currentSource != null;
     if (newIsVisible == isVisible) {
       return;
     }
@@ -86,7 +86,7 @@ class _MiniPlayerState extends State<MiniPlayer> with TickerProviderStateMixin {
         parent: _controller,
         curve: _getAnimationCurve(),
       ),
-      axisAlignment: -1.0,
+      alignment: Alignment.topCenter,
       child: SizedBox(
         height: 64,
         child: Material(

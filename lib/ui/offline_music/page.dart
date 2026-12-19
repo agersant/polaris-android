@@ -18,7 +18,7 @@ import 'package:polaris/utils.dart';
 final getIt = GetIt.instance;
 
 class OfflineMusicPage extends StatefulWidget {
-  const OfflineMusicPage({Key? key}) : super(key: key);
+  const OfflineMusicPage({super.key});
 
   @override
   State<OfflineMusicPage> createState() => _OfflineMusicPageState();
@@ -109,7 +109,7 @@ class _OfflineMusicPageState extends State<OfflineMusicPage> {
 class PinsByServer extends StatelessWidget {
   final String host;
 
-  const PinsByServer(this.host, {Key? key}) : super(key: key);
+  const PinsByServer(this.host, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +136,7 @@ class PinsByServer extends StatelessWidget {
 class ServerHeader extends StatelessWidget {
   final String host;
 
-  const ServerHeader(this.host, {Key? key}) : super(key: key);
+  const ServerHeader(this.host, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +162,7 @@ class PinListTile extends StatefulWidget {
   final String host;
   final pin.Pin myPin;
 
-  const PinListTile(this.host, this.myPin, {Key? key}) : super(key: key);
+  const PinListTile(this.host, this.myPin, {super.key});
 
   @override
   State<PinListTile> createState() => _PinListTileState();
@@ -284,8 +284,8 @@ class PinStateIcon extends StatefulWidget {
     this.myPin, {
     required this.numSongsOnDisk,
     required this.totalSongs,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   State<PinStateIcon> createState() => _PinStateIconState();
@@ -366,7 +366,7 @@ class _PinStateIconState extends State<PinStateIcon> {
 
 class Caption extends StatelessWidget {
   final String text;
-  const Caption(this.text, {Key? key}) : super(key: key);
+  const Caption(this.text, {super.key});
   @override
   Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(right: 8), child: Text(text));
 }

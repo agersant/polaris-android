@@ -48,7 +48,7 @@ class PolarisAudioHandler extends BaseAudioHandler with SeekHandler {
   void _forwardSongMetadata() {
     audioPlayer.sequenceStateStream.listen((sequenceState) async {
       final host = connectionManager.url;
-      final currentMediaItem = sequenceState?.currentSource?.tag as MediaItem?;
+      final currentMediaItem = sequenceState.currentSource?.tag as MediaItem?;
       if (currentMediaItem == null || host == null) {
         _currentSong.value = null;
         mediaItem.add(null);

@@ -38,30 +38,41 @@ class Playlist {
 
   Future queueNext(List<String> songs) async {
     final bool wasEmpty = audioPlayer.audioSources.isEmpty;
-    final int insertIndex = wasEmpty ? 0 : 1 + (audioPlayer.currentIndex ?? -1);
+    // With songs queued but none started yet (for example a restored queue), the first song is next up.
+    final int insertIndex = wasEmpty ? 0 : 1 + (audioPlayer.currentIndex ?? 0);
     await audioPlayer.insertAudioSources(insertIndex, await _makeAudioSources(songs));
     if (wasEmpty) {
       audioPlayer.play();
     }
   }
 
-  Future moveSong(int oldIndex, int newIndex) async {
-    if (oldIndex == newIndex ||
-        oldIndex < 0 ||
-        oldIndex >= audioPlayer.audioSources.length ||
-        newIndex < 0 ||
-        newIndex > audioPlayer.audioSources.length) {
+  // Plays the songs right away: they go after the current song and playback skips to them, so the rest of the
+  // queue is kept.
+  Future playNow(List<String> songs) async {
+    final audioSources = await _makeAudioSources(songs);
+    if (audioSources.isEmpty) {
       return;
     }
-    final int insertIndex = oldIndex > newIndex ? newIndex : newIndex - 1;
-    await audioPlayer.moveAudioSource(oldIndex, insertIndex);
+    final int insertIndex = audioPlayer.audioSources.isEmpty ? 0 : 1 + (audioPlayer.currentIndex ?? 0);
+    await audioPlayer.insertAudioSources(insertIndex, audioSources);
+    await audioPlayer.seek(Duration.zero, index: insertIndex);
+    audioPlayer.play();
+  }
+
+  // Moves the song at oldIndex so that it ends up at newIndex.
+  Future moveSong(int oldIndex, int newIndex) async {
+    final length = audioPlayer.audioSources.length;
+    if (oldIndex == newIndex || oldIndex < 0 || oldIndex >= length || newIndex < 0 || newIndex >= length) {
+      return;
+    }
+    await audioPlayer.moveAudioSource(oldIndex, newIndex);
   }
 
   Future removeSong(int index) async {
     await audioPlayer.removeAudioSourceAt(index);
   }
 
-  setName(String? newName) {
+  void setName(String? newName) {
     _name = newName;
   }
 

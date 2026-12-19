@@ -12,7 +12,7 @@ class Thumbnail extends StatefulWidget {
   final String? path;
   final ArtworkSize size;
 
-  const Thumbnail(this.path, this.size, {Key? key}) : super(key: key);
+  const Thumbnail(this.path, this.size, {super.key});
 
   @override
   State<Thumbnail> createState() => _ThumbnailState();
@@ -74,7 +74,7 @@ class _ThumbnailState extends State<Thumbnail> {
 class LargeThumbnail extends StatelessWidget {
   final String? path;
 
-  const LargeThumbnail(this.path, {Key? key}) : super(key: key);
+  const LargeThumbnail(this.path, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +91,7 @@ class LargeThumbnail extends StatelessWidget {
 class ListThumbnail extends StatelessWidget {
   final String? path;
 
-  const ListThumbnail(this.path, {Key? key}) : super(key: key);
+  const ListThumbnail(this.path, {super.key});
 
   @override
   Widget build(BuildContext context) {

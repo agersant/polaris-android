@@ -20,7 +20,7 @@ enum ArtistTab {
 class Artist extends StatefulWidget {
   final String artistName;
 
-  const Artist(this.artistName, {Key? key}) : super(key: key);
+  const Artist(this.artistName, {super.key});
 
   @override
   State<Artist> createState() => _ArtistState();

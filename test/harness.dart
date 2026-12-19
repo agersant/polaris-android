@@ -1,7 +1,10 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'mock/http_client.dart' as mock;
 import 'mock/media_cache.dart' as mock;
 import 'mock/pin.dart' as pin;
+import 'mock/path_provider.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:polaris/core/cache/collection.dart';
@@ -42,8 +45,10 @@ class Harness {
     return create(preferences: reconnectPreferences);
   }
 
-  static Future<Harness> create({Map<String, Object>? preferences}) async {
+  static Future<Harness> create({Map<String, Object>? preferences, Map<String, String>? secureValues}) async {
     SharedPreferences.setMockInitialValues(preferences ?? {});
+    FlutterSecureStorage.setMockInitialValues(secureValues ?? {});
+    PathProviderPlatform.instance = TempDirPathProvider();
     await Settings.init();
 
     getIt.allowReassignment = true;

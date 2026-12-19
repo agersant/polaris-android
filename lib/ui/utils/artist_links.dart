@@ -15,8 +15,8 @@ class ArtistLinks extends StatelessWidget {
   const ArtistLinks(
     this.artists, {
     this.style,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

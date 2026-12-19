@@ -27,8 +27,8 @@ class AlbumGrid extends StatelessWidget {
     this.padding,
     this.showArtistNames = true,
     this.showReleaseDates = false,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

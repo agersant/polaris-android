@@ -10,7 +10,7 @@ import 'package:polaris/ui/utils/error_message.dart';
 final getIt = GetIt.instance;
 
 class Genres extends StatefulWidget {
-  const Genres({Key? key}) : super(key: key);
+  const Genres({super.key});
 
   @override
   State<Genres> createState() => _GenresState();
@@ -92,6 +92,7 @@ class _GenresState extends State<Genres> {
                     : IconButton(
                         onPressed: () => _filterController.clear(),
                         icon: const Icon(Icons.clear),
+                        tooltip: clearFilterTooltip,
                       ),
               ),
               onChanged: (value) => setFilter(value),

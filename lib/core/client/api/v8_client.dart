@@ -6,7 +6,6 @@ import 'package:polaris/core/cache/media.dart';
 import 'package:polaris/core/client/api/api_client.dart';
 import 'package:polaris/core/client/base_http.dart';
 import 'package:polaris/core/client/api/v8_dto.dart' as dto;
-import 'package:polaris/core/connection.dart' as connection;
 
 const apiVersionEndpoint = '/api/version/';
 const artistsEndpoint = '/api/artists/';
@@ -37,11 +36,11 @@ class V8Client extends BaseHttpClient implements APIClientInterface {
   final CollectionCache collectionCache;
 
   V8Client({
-    required http.Client httpClient,
-    required connection.Manager connectionManager,
+    required super.httpClient,
+    required super.connectionManager,
     required this.collectionCache,
     required this.authenticationManager,
-  }) : super(httpClient: httpClient, connectionManager: connectionManager);
+  });
 
   Future<List<dto.BrowserEntry>> browse(String path) async {
     final url = makeURL(browseEndpoint + Uri.encodeComponent(path));

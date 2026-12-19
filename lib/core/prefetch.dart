@@ -1,3 +1,8 @@
+// just_audio marks its streaming and caching sources (StreamAudioSource, LockCachingAudioSource) as
+// experimental. The app relies on them on purpose to cache songs while they play; revisit on just_audio
+// upgrades.
+// ignore_for_file: experimental_member_use
+
 import 'dart:async';
 import 'dart:developer' as developer;
 import 'package:audio_service/audio_service.dart';
@@ -95,13 +100,13 @@ class Manager {
   Future<StreamAudioSource?> _pickPlaylistSongToFetch(String host) async {
     final int maxSongsToPreload =
         Settings.getValue<int>(settings.keyNumSongsToPreload) ?? settings.defaultNumSongsToPreload;
-    final SequenceState? sequenceState = audioPlayer.sequenceState;
-    final List<IndexedAudioSource> effectiveSequence = sequenceState?.effectiveSequence ?? [];
-    final int currentIndex = sequenceState?.currentIndex ?? -1;
+    final SequenceState sequenceState = audioPlayer.sequenceState;
+    final List<IndexedAudioSource> effectiveSequence = sequenceState.effectiveSequence;
+    final int currentIndex = sequenceState.currentIndex ?? -1;
 
     int currentEffectiveIndex;
     if (audioPlayer.shuffleModeEnabled) {
-      currentEffectiveIndex = sequenceState?.shuffleIndices.indexOf(currentIndex) ?? -1;
+      currentEffectiveIndex = sequenceState.shuffleIndices.indexOf(currentIndex);
     } else {
       currentEffectiveIndex = currentIndex;
     }
@@ -178,14 +183,20 @@ class Manager {
     return null;
   }
 
-  // TODO This can deadlock. See https://github.com/ryanheise/just_audio/issues/594
+  // A download that stalls (no error, no data) used to block all prefetching forever, because just_audio's
+  // caching source does not always recover from network trouble
+  // (https://github.com/ryanheise/just_audio/issues/594). Give up on a silent download so the next song,
+  // or this one on a later pass, can be fetched.
+  static const prefetchStartTimeout = Duration(seconds: 30);
+  static const prefetchIdleTimeout = Duration(seconds: 30);
+
   Future<void> _prefetch(StreamAudioSource audioSource) async {
     final MediaItem mediaItem = audioSource.tag;
     final String path = mediaItem.getSongPath();
     try {
       developer.log("Beginning prefetch for song: $path");
-      final response = await audioSource.request();
-      await for (List<int> bytes in response.stream) {
+      final response = await audioSource.request().timeout(prefetchStartTimeout);
+      await for (List<int> bytes in response.stream.timeout(prefetchIdleTimeout)) {
         bytes;
       }
       developer.log("Finished prefetching song: $path");

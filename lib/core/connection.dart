@@ -5,9 +5,10 @@ import 'package:http/http.dart' as http;
 import 'package:polaris/core/client/api/api_client.dart';
 import 'package:polaris/core/client/api/v8_dto.dart' as dto;
 import 'package:polaris/core/client/guest_client.dart';
+import 'package:polaris/core/servers.dart' as servers;
 import 'package:shared_preferences/shared_preferences.dart';
 
-const String hostPreferenceKey = "polaris_server_url";
+const String hostPreferenceKey = servers.lastHostPreferenceKey;
 
 abstract class ManagerInterface {
   String? get url;
@@ -53,6 +54,9 @@ enum State {
 class Manager extends ChangeNotifier implements ManagerInterface {
   http.Client httpClient;
 
+  // Every server this device has connected to, with the saved login for each.
+  final servers.Store savedServers;
+
   State _state = State.disconnected;
   State get state => _state;
 
@@ -67,7 +71,7 @@ class Manager extends ChangeNotifier implements ManagerInterface {
   State? _previousState;
   State? get previousState => _previousState;
 
-  Manager({required this.httpClient}) {
+  Manager({required this.httpClient, servers.Store? savedServers}) : savedServers = savedServers ?? servers.Store() {
     reconnect();
   }
 
@@ -97,8 +101,23 @@ class Manager extends ChangeNotifier implements ManagerInterface {
     return await _tryConnect();
   }
 
-  void disconnect() {
+  // Pass forgetURL to start from an empty server field, for example to add another server.
+  void disconnect({bool forgetURL = false}) {
+    if (forgetURL) {
+      _url = null;
+    }
     _setState(State.disconnected);
+  }
+
+  // Leaves the current server (which clears the queue) and connects to a saved or new one.
+  Future switchTo(String newURL) async {
+    if (_state == State.connecting || _state == State.reconnecting) {
+      throw Error.connectionAlreadyInProgress;
+    }
+    if (_state != State.disconnected) {
+      disconnect();
+    }
+    return await connect(newURL);
   }
 
   bool isConnected() {
@@ -151,6 +170,7 @@ class Manager extends ChangeNotifier implements ManagerInterface {
     String? currentURL = url;
     if (currentURL != null) {
       prefs.setString(hostPreferenceKey, currentURL);
+      await savedServers.remember(currentURL);
     }
 
     _setState(State.connected);

@@ -10,7 +10,7 @@ final getIt = GetIt.instance;
 class Genre extends StatefulWidget {
   final String genreName;
 
-  const Genre(this.genreName, {Key? key}) : super(key: key);
+  const Genre(this.genreName, {super.key});
 
   @override
   State<Genre> createState() => _GenreState();

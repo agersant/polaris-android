@@ -7,7 +7,6 @@ import 'package:polaris/core/client/api/api_client.dart';
 import 'package:polaris/core/client/base_http.dart';
 import 'package:polaris/core/client/api/v7_dto.dart' as dto7;
 import 'package:polaris/core/client/api/v8_dto.dart' as dto8;
-import 'package:polaris/core/connection.dart' as connection;
 import 'package:polaris/ui/strings.dart';
 
 const apiVersionEndpoint = '/api/version/';
@@ -29,11 +28,11 @@ class V7Client extends BaseHttpClient implements APIClientInterface {
   final Map<(String, String), String> albumsSeen = {}; // (name, artist) -> path
 
   V7Client({
-    required http.Client httpClient,
-    required connection.Manager connectionManager,
+    required super.httpClient,
+    required super.connectionManager,
     required this.collectionCache,
     required this.authenticationManager,
-  }) : super(httpClient: httpClient, connectionManager: connectionManager);
+  });
 
   Future<List<dto8.BrowserEntry>> browse(String path) async {
     final host = _getHost();

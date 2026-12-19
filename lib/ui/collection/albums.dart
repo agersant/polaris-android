@@ -18,7 +18,7 @@ enum SortMode {
 }
 
 class Albums extends StatefulWidget {
-  const Albums({Key? key}) : super(key: key);
+  const Albums({super.key});
 
   @override
   State<Albums> createState() => _AlbumsState();

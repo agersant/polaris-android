@@ -30,7 +30,7 @@ class GenreBadge extends StatelessWidget {
   ];
   static final lut = List.generate(256, (i) => i);
 
-  const GenreBadge(this.name, {Key? key}) : super(key: key);
+  const GenreBadge(this.name, {super.key});
 
   static Color pickColor(String s) {
     final initialValue = s.length % (lut.length - 1);

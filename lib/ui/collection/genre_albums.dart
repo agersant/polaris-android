@@ -12,7 +12,7 @@ final getIt = GetIt.instance;
 class GenreAlbums extends StatefulWidget {
   final String genreName;
 
-  const GenreAlbums(this.genreName, {Key? key}) : super(key: key);
+  const GenreAlbums(this.genreName, {super.key});
 
   @override
   State<GenreAlbums> createState() => _GenreAlbumsState();

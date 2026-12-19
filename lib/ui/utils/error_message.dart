@@ -11,8 +11,8 @@ class ErrorMessage extends StatelessWidget {
     this.icon = Icons.error_outline,
     this.action,
     this.actionLabel,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

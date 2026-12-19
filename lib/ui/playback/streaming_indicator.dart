@@ -9,7 +9,7 @@ import 'package:rxdart/transformers.dart';
 final getIt = GetIt.instance;
 
 class StreamingIndicator extends StatefulWidget {
-  const StreamingIndicator({Key? key}) : super(key: key);
+  const StreamingIndicator({super.key});
 
   @override
   State<StreamingIndicator> createState() => _StreamingIndicatorState();
@@ -66,7 +66,7 @@ class _StreamingIndicatorState extends State<StreamingIndicator> with TickerProv
         curve: Curves.easeInCubic,
       ),
       axis: Axis.horizontal,
-      axisAlignment: 0,
+      alignment: Alignment.center,
       child: const Padding(
         padding: EdgeInsets.fromLTRB(1, 1, 8, 3),
         child: SizedBox(

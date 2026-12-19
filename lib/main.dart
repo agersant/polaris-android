@@ -1,4 +1,5 @@
 import 'package:audio_session/audio_session.dart';
+import 'package:dynamic_color/dynamic_color.dart' show DynamicColorPlugin;
 import 'package:flutter/material.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
@@ -38,18 +39,17 @@ import 'package:uuid/uuid.dart';
 
 final getIt = GetIt.instance;
 
-final lightTheme = ThemeData(
-  useMaterial3: false,
-  brightness: Brightness.light,
-  primarySwatch: Colors.blue,
-);
+// Polaris blue. Used when the device does not offer wallpaper-based colors (Android 11 and older).
+const polarisSeedColor = Colors.blue;
 
-final darkTheme = ThemeData(
-  useMaterial3: false,
-  brightness: Brightness.dark,
-  primarySwatch: Colors.blue,
-  tabBarTheme: const TabBarThemeData(indicatorColor: Colors.blue), // TabBar current tab highlight
-);
+// Material 3, colored from the wallpaper on Android 12+ ("dynamic color") or from Polaris blue otherwise.
+ThemeData buildTheme(Brightness brightness, {Color? wallpaperColor}) {
+  final colorScheme = ColorScheme.fromSeed(seedColor: wallpaperColor ?? polarisSeedColor, brightness: brightness);
+  return ThemeData(useMaterial3: true, colorScheme: colorScheme);
+}
+
+final lightTheme = buildTheme(Brightness.light);
+final darkTheme = buildTheme(Brightness.dark);
 
 Future _registerSingletons() async {
   const uuid = Uuid();
@@ -264,7 +264,7 @@ class PolarisRouterDelegate extends RouterDelegate<PolarisPath>
                     key: navigatorKey,
                     onDidRemovePage: (page) {},
                     pages: [
-                      if (!isStartupComplete) MaterialPage<dynamic>(child: StartupPage()),
+                      if (!isStartupComplete) const MaterialPage<dynamic>(child: StartupPage()),
                       if (isStartupComplete) const MaterialPage<dynamic>(child: CollectionPage()),
                       if (showSettings)
                         MaterialPage<dynamic>(
@@ -300,7 +300,7 @@ class PolarisRouterDelegate extends RouterDelegate<PolarisPath>
 }
 
 class PolarisApp extends StatefulWidget {
-  const PolarisApp({Key? key}) : super(key: key);
+  const PolarisApp({super.key});
 
   @override
   State<PolarisApp> createState() => _PolarisAppState();
@@ -315,8 +315,8 @@ class _PolarisAppState extends State<PolarisApp> {
       builder: (context, int themeMode, _) {
         return MaterialApp.router(
           title: 'Polaris',
-          theme: lightTheme,
-          darkTheme: darkTheme,
+          theme: buildTheme(Brightness.light, wallpaperColor: _wallpaperColor),
+          darkTheme: buildTheme(Brightness.dark, wallpaperColor: _wallpaperColor),
           themeMode: ThemeMode.values[themeMode],
           routeInformationParser: PolarisRouteInformationParser(),
           routerDelegate: PolarisRouterDelegate(),
@@ -332,7 +332,20 @@ class _PolarisAppState extends State<PolarisApp> {
     _init();
   }
 
-  Future<void> _init() async {}
+  Color? _wallpaperColor;
+
+  // dynamic_color's DynamicColorBuilder hands out material_ui color schemes, which this app's
+  // package:flutter/material theme cannot take, so read the wallpaper's key color and seed from it.
+  Future<void> _init() async {
+    try {
+      final palette = await DynamicColorPlugin.getCorePalette();
+      if (palette != null && mounted) {
+        setState(() => _wallpaperColor = Color(palette.primary.get(40)));
+      }
+    } catch (e) {
+      // Not available on this device or in tests: keep Polaris blue.
+    }
+  }
 
   @override
   void dispose() {

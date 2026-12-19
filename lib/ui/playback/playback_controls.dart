@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:polaris/ui/strings.dart';
 
 final getIt = GetIt.instance;
 
 class PlaybackControls extends StatelessWidget {
   final bool mini;
 
-  const PlaybackControls({Key? key, this.mini = false}) : super(key: key);
+  const PlaybackControls({super.key, this.mini = false});
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +42,8 @@ Widget _repeatButton(Color foregroundColor, Color activeColor, double size) => S
           },
           isLooping ? activeColor : foregroundColor,
           size,
+          tooltip: isLooping ? repeatOnTooltip : repeatOffTooltip,
+          selected: isLooping,
         );
       },
     );
@@ -56,6 +59,8 @@ Widget _shuffleButton(Color foregroundColor, Color activeColor, double size) => 
           },
           shuffleEnabled ? activeColor : foregroundColor,
           size,
+          tooltip: shuffleEnabled ? shuffleOnTooltip : shuffleOffTooltip,
+          selected: shuffleEnabled,
         );
       },
     );
@@ -64,7 +69,8 @@ Widget _previousButton(Color color, double size) => StreamBuilder<SequenceState?
       stream: getIt<AudioPlayer>().sequenceStateStream,
       builder: (context, snapshot) {
         return _button(Icons.skip_previous_rounded,
-            getIt<AudioPlayer>().hasPrevious ? getIt<AudioPlayer>().seekToPrevious : null, color, size);
+            getIt<AudioPlayer>().hasPrevious ? getIt<AudioPlayer>().seekToPrevious : null, color, size,
+            tooltip: previousTooltip);
       },
     );
 
@@ -76,6 +82,7 @@ Widget _nextButton(Color color, double size) => StreamBuilder<SequenceState?>(
           getIt<AudioPlayer>().hasNext ? getIt<AudioPlayer>().seekToNext : null,
           color,
           size,
+          tooltip: nextTooltip,
         );
       },
     );
@@ -92,14 +99,20 @@ Widget _playPauseButton(Color color, double size) => StreamBuilder<PlayerState>(
       },
     );
 
-Widget _pauseButton(Color color, double size) => _button(Icons.pause_rounded, getIt<AudioPlayer>().pause, color, size);
+Widget _pauseButton(Color color, double size) =>
+    _button(Icons.pause_rounded, getIt<AudioPlayer>().pause, color, size, tooltip: pauseTooltip);
 
 Widget _playButton(Color color, double size) =>
-    _button(Icons.play_arrow_rounded, getIt<AudioPlayer>().play, color, size);
+    _button(Icons.play_arrow_rounded, getIt<AudioPlayer>().play, color, size, tooltip: playTooltip);
 
-IconButton _button(IconData icon, Future<void> Function()? onPressed, Color color, double size) => IconButton(
+// Every control has a tooltip, which is also what a screen reader announces.
+IconButton _button(IconData icon, Future<void> Function()? onPressed, Color color, double size,
+        {required String tooltip, bool? selected}) =>
+    IconButton(
       icon: Icon(icon),
       onPressed: onPressed,
       iconSize: size,
       color: color,
+      tooltip: tooltip,
+      isSelected: selected,
     );

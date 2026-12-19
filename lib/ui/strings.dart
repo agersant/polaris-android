@@ -19,6 +19,9 @@ const connectButtonLabel = 'CONNECT';
 const disconnectButtonLabel = 'DISCONNECT';
 const loginButtonLabel = 'LOGIN';
 const offlineModeButtonLabel = 'BROWSE OFFLINE';
+const savedServersLabel = 'Saved servers';
+const manageServersButtonLabel = 'MANAGE';
+String loggingInTo(String server) => 'Log in to $server';
 
 // Collection tabs
 const tabFiles = 'FILES';
@@ -93,6 +96,23 @@ const drawerOfflineMode = 'Offline mode';
 const drawerLogOut = 'Log Out';
 const unknownUser = 'Offline User';
 const unknownHost = 'Unknown Host';
+const drawerSwitchServer = 'Switch server';
+
+// Servers
+const serversTitle = 'Servers';
+const addServer = 'Add a server';
+const renameServer = 'Rename';
+const removeServer = 'Remove';
+const serverNameFieldLabel = 'Name';
+const serverNameHint = 'Leave empty to show the address';
+const cancelButtonLabel = 'CANCEL';
+const saveButtonLabel = 'SAVE';
+const removeButtonLabel = 'REMOVE';
+const currentServer = 'Connected';
+const serverOptions = 'Server options';
+const notLoggedIn = 'Not logged in';
+String removeServerQuestion(String server) => 'Remove $server and its saved login from this device?';
+String loggedInAs(String username) => 'Logged in as $username';
 
 // Playback
 const queueTitle = 'Queue';
@@ -104,6 +124,19 @@ const nowPlaying = 'Now Playing';
 const upNext = 'Up Next';
 const upNextNothing = 'End of the queue';
 const upNextNothingSubtitle = 'No upcoming song';
+const seekBarLabel = 'Song position';
+const queueSaveTooltip = 'Save as playlist';
+const queueClearTooltip = 'Clear the queue';
+const playTooltip = 'Play';
+const pauseTooltip = 'Pause';
+const previousTooltip = 'Previous song';
+const nextTooltip = 'Next song';
+const repeatOffTooltip = 'Repeat is off';
+const repeatOnTooltip = 'Repeat is on';
+const shuffleOffTooltip = 'Shuffle is off';
+const shuffleOnTooltip = 'Shuffle is on';
+const clearFilterTooltip = 'Clear the filter';
+String queueSummary(int songs, String duration) => songs == 1 ? '1 song · $duration' : '$songs songs · $duration';
 
 // Song info
 const songInfoPopupTitle = 'Song Details';

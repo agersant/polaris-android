@@ -7,7 +7,7 @@ class AnimatedEqualizer extends StatefulWidget {
   final Size size;
   final bool isPlaying;
 
-  const AnimatedEqualizer(this.color, this.size, this.isPlaying, {Key? key}) : super(key: key);
+  const AnimatedEqualizer(this.color, this.size, this.isPlaying, {super.key});
 
   @override
   State<AnimatedEqualizer> createState() => _AnimatedEqualizerState();

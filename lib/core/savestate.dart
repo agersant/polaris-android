@@ -188,7 +188,7 @@ class Manager {
       if (await playbackStateFile.exists()) {
         final playbackData = await playbackStateFile.readAsBytes();
         PlaybackState playbackState = PlaybackState.fromBytes(playbackData);
-        if (playbackState.currentSongIndex < (audioPlayer.sequence?.length ?? 0)) {
+        if (playbackState.currentSongIndex < audioPlayer.sequence.length) {
           await audioPlayer.seek(Duration(milliseconds: playbackState.currentSongProgressMilliseconds),
               index: playbackState.currentSongIndex);
         }

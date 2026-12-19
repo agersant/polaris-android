@@ -24,7 +24,7 @@ final getIt = GetIt.instance;
 const exampleArt = 'Leviathan/OST - Anime/Howl\'s Moving Castle/2004 - Howl\'s Moving Castle Soundtrack/Folder.jpg';
 
 class PlayerPage extends StatelessWidget {
-  const PlayerPage({Key? key}) : super(key: key);
+  const PlayerPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +109,7 @@ class PlayerPage extends StatelessWidget {
           final song = snapshot.data;
           return IconButton(
             icon: const Icon(Icons.info_outline),
+            tooltip: songInfoPopupTitle,
             onPressed: song == null ? null : () => SongInfoDialog.openInfoDialog(context, song),
           );
         });
@@ -203,18 +204,14 @@ class PlayerPage extends StatelessWidget {
       builder: (context, snapshot) {
         final Duration? position = snapshot.data?.position;
         final Duration? duration = snapshot.data?.duration;
+        final bool seekable = snapshot.data?.seekable ?? false;
         return Column(
           children: [
             SeekBar(
               duration: duration ?? Duration.zero,
               position: position ?? Duration.zero,
-              // TODO More often than not, this restarts playback from the beginning, while
-              // still moving the current position forward.
-              // Seems to happen more reliably on real device than emulator, and when song
-              // isn't streaming from disk.
-              // May or may not coincide with the audioplayer's durationStream not having
-              // a value to report (and the displayed duration being from the dto.Song).
-              onChangeEnd: player.seek,
+              // Only offer seeking once the player knows the song's length (see ProgressState.seekable).
+              onChangeEnd: seekable ? player.seek : null,
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),

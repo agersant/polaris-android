@@ -14,7 +14,7 @@ class SongInfoDialog extends StatelessWidget {
     );
   }
 
-  const SongInfoDialog(this.song, {Key? key}) : super(key: key);
+  const SongInfoDialog(this.song, {super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -6,7 +6,6 @@ import 'package:polaris/core/cache/media.dart';
 import 'package:polaris/core/client/api/api_client.dart';
 import 'package:polaris/core/client/api/v8_dto.dart' as dto;
 import 'package:polaris/core/client/base_http.dart';
-import 'package:polaris/core/connection.dart' as connection;
 
 const _restVersion = '1.16.1';
 const _clientName = 'polaris-android';
@@ -49,11 +48,11 @@ class OpenSubsonicClient extends BaseHttpClient {
   String? _unavailableFor;
 
   OpenSubsonicClient({
-    required http.Client httpClient,
-    required connection.Manager connectionManager,
+    required super.httpClient,
+    required super.connectionManager,
     required this.collectionCache,
     required this.authenticationManager,
-  }) : super(httpClient: httpClient, connectionManager: connectionManager);
+  });
 
   String get _sessionKey => '${connectionManager.url}|${authenticationManager.token}';
 

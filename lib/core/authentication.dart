@@ -6,11 +6,12 @@ import 'package:polaris/core/client/api/api_client.dart';
 import 'package:polaris/core/client/api/v8_dto.dart';
 import 'package:polaris/core/client/guest_client.dart';
 import 'package:polaris/core/connection.dart' as connection;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:polaris/core/servers.dart' as servers;
 
-const String authHostPreferenceKey = "polaris_auth_host";
-const String tokenPreferenceKey = "polaris_auth_token";
-const String usernamePreferenceKey = "polaris_auth_username";
+// Where older versions kept their single login; servers.Store migrates these.
+const String authHostPreferenceKey = servers.legacyAuthHostPreferenceKey;
+const String tokenPreferenceKey = servers.legacyTokenPreferenceKey;
+const String usernamePreferenceKey = servers.legacyUsernamePreferenceKey;
 
 enum Error {
   authenticationAlreadyInProgress,
@@ -75,16 +76,17 @@ class Manager extends ChangeNotifier {
     }
   }
 
+  servers.Store get _savedServers => connectionManager.savedServers;
+
   Future _reauthenticate() async {
     assert(_state == State.unauthenticated);
-    SharedPreferences preferences = await SharedPreferences.getInstance();
-    final url = preferences.getString(authHostPreferenceKey);
-    _token = preferences.getString(tokenPreferenceKey);
-    _username = preferences.getString(usernamePreferenceKey);
-    final isSameHost = url == connectionManager.url;
-    final hasToken = _token?.isNotEmpty ?? false;
-    final hasUsername = _username?.isNotEmpty ?? false;
-    if (!hasToken || !hasUsername || !isSameHost) {
+    await _savedServers.ready;
+    final url = connectionManager.url;
+    final saved = _savedServers.find(url);
+    _token = saved?.token;
+    _username = saved?.username;
+    if (url == null || saved == null || !saved.hasCredentials) {
+      notifyListeners(); // the login form shows the saved username
       return;
     }
 
@@ -93,11 +95,11 @@ class Manager extends ChangeNotifier {
       final guestClient = GuestClient(connectionManager: connectionManager, httpClient: httpClient);
       await guestClient.testConnection(_token);
     } on APIError catch (e) {
-      await _clear();
+      await _clear(url);
       _setState(State.unauthenticated);
       throw e.toAuthenticationError();
     } catch (e) {
-      await _clear();
+      await _clear(url);
       _setState(State.unauthenticated);
       throw Error.unknownError;
     }
@@ -123,10 +125,22 @@ class Manager extends ChangeNotifier {
       throw Error.unknownError;
     }
 
-    _setHost(connectionManager.url);
-    _setUsername(newUsername);
-    _setToken(authorization.token);
+    _username = newUsername;
+    _token = authorization.token;
+    final url = connectionManager.url;
+    if (url != null) {
+      await _savedServers.saveCredentials(url, newUsername, authorization.token);
+    }
     _setState(State.authenticated);
+  }
+
+  // Forgets the login for the current server. The server itself stays in the saved list.
+  Future logout() async {
+    final url = connectionManager.url;
+    if (url != null) {
+      await _clear(url);
+    }
+    _setState(State.unauthenticated);
   }
 
   bool isAuthenticated() {
@@ -141,38 +155,8 @@ class Manager extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future _clear() async {
-    await _setHost(null);
-    await _setToken(null);
-    await _setUsername(null);
-  }
-
-  Future _setHost(String? host) async {
-    SharedPreferences preferences = await SharedPreferences.getInstance();
-    if (host != null) {
-      preferences.setString(authHostPreferenceKey, host);
-    } else {
-      preferences.remove(authHostPreferenceKey);
-    }
-  }
-
-  Future _setToken(String? newToken) async {
-    _token = newToken;
-    SharedPreferences preferences = await SharedPreferences.getInstance();
-    if (_token != null) {
-      preferences.setString(tokenPreferenceKey, _token!);
-    } else {
-      preferences.remove(tokenPreferenceKey);
-    }
-  }
-
-  Future _setUsername(String? newUsername) async {
-    _username = newUsername;
-    SharedPreferences preferences = await SharedPreferences.getInstance();
-    if (_username != null) {
-      preferences.setString(usernamePreferenceKey, _username!);
-    } else {
-      preferences.remove(usernamePreferenceKey);
-    }
+  Future _clear(String url) async {
+    _token = null;
+    await _savedServers.forgetCredentials(url);
   }
 }

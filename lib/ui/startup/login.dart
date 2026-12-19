@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 final getIt = GetIt.instance;
 
 class LoginForm extends StatefulWidget {
-  const LoginForm({Key? key}) : super(key: key);
+  const LoginForm({super.key});
 
   @override
   State<LoginForm> createState() => _LoginFormState();
@@ -18,12 +18,29 @@ class _LoginFormState extends State<LoginForm> {
   final _usernameEditingController = TextEditingController();
   final _passwordEditingController = TextEditingController();
   final authentication.Manager _authenticationManager = getIt<authentication.Manager>();
+  final connection.Manager _connectionManager = getIt<connection.Manager>();
+
+  @override
+  void initState() {
+    super.initState();
+    _usernameEditingController.text = _authenticationManager.username ?? '';
+  }
 
   @override
   Widget build(BuildContext context) {
     return Form(
       child: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              loggingInTo(_connectionManager.savedServers.find(_connectionManager.url)?.label ??
+                  _connectionManager.url ??
+                  unknownHost),
+              style: Theme.of(context).textTheme.titleMedium,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           TextFormField(
             controller: _usernameEditingController,
             decoration: const InputDecoration(
@@ -105,6 +122,7 @@ class _LoginFormState extends State<LoginForm> {
   @override
   void dispose() {
     _usernameEditingController.dispose();
+    _passwordEditingController.dispose();
     super.dispose();
   }
 }

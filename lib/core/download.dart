@@ -1,3 +1,8 @@
+// just_audio marks its streaming and caching sources (StreamAudioSource, LockCachingAudioSource) as
+// experimental. The app relies on them on purpose to cache songs while they play; revisit on just_audio
+// upgrades.
+// ignore_for_file: experimental_member_use
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -52,7 +57,7 @@ class Manager {
 
     final job = _ImageJob(imageData);
     _imageJobs[(path, size)] = job;
-    job.imageData.whenComplete(() => _imageJobs.remove(job));
+    job.imageData.whenComplete(() => _imageJobs.remove((path, size)));
 
     return job.imageData;
   }

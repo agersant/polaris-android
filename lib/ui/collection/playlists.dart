@@ -14,7 +14,7 @@ import 'package:polaris/ui/utils/format.dart';
 final getIt = GetIt.instance;
 
 class Playlists extends StatefulWidget {
-  const Playlists({Key? key}) : super(key: key);
+  const Playlists({super.key});
 
   @override
   State<Playlists> createState() => _PlaylistsState();
